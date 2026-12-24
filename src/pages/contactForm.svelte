@@ -1,21 +1,7 @@
 <script>
   import { Page, Block, Link } from "framework7-svelte";
   import CustomNavbar from "../assets/navbar.svelte";
-
-  const socials = [
-    {
-      label: "LinkedIn",
-      handle: "in/henrikarba",
-      href: "https://www.linkedin.com/in/henrikarba/",
-      icon: "fab fa-linkedin-in",
-    },
-    {
-      label: "GitHub",
-      handle: "@Henrikarba",
-      href: "https://github.com/Henrikarba",
-      icon: "fab fa-github",
-    },
-  ];
+  import { profile } from "../data/profile";
 </script>
 
 <Page name="contact" class="text-left">
@@ -36,14 +22,14 @@
 
     <!-- Primary email CTA -->
     <Link
-      href="mailto:henrikarba@gmail.com"
+      href={`mailto:${profile.email}`}
       external
       class="group inline-flex items-baseline gap-3 no-underline"
     >
       <span
         class="text-2xl md:text-4xl tracking-tight text-zinc-900 dark:text-zinc-100 email-line"
       >
-        henrikarba@gmail.com
+        {profile.email}
       </span>
       <i
         class="fas fa-arrow-right text-base text-zinc-400 email-arrow"
@@ -54,7 +40,7 @@
     <div class="mt-20 pt-10 border-t border-zinc-200 dark:border-zinc-800">
       <p class="eyebrow mb-6">Elsewhere</p>
       <div class="flex flex-col sm:flex-row gap-8 sm:gap-16">
-        {#each socials as social}
+        {#each profile.socials as social}
           <Link
             external
             href={social.href}

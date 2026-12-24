@@ -1,25 +1,27 @@
 import aboutText from "./texts/about.md?raw";
+import aboutShortText from "./texts/about-short.md?raw";
 
 export const profile = {
     url: "https://henrikarba.eu",
     name: "Henri Karba",
     role: "Full-Stack Developer",
-    summary:
-        "Full-stack developer from Estonia who builds web apps end to end with security in mind. Open to full-stack roles.",
+    tagline:
+        "I build web apps end to end, with security in mind from the first line. Open to full-stack roles.",
     about: aboutText.trim(),
-    skills: [
-        "Golang",
-        "JavaScript",
-        "Svelte",
-        "Framework7",
-        "NestJS",
-        "React Native",
-        "Tailwind CSS",
-        "Python",
-        "Cybersecurity",
-        "Quantum computing",
-    ],
+    aboutShort: aboutShortText.trim(),
     email: "henrikarba@gmail.com",
-    linkedin: "https://www.linkedin.com/in/henrikarba/",
-    github: "https://github.com/Henrikarba",
+    socials: [
+        {
+            label: "LinkedIn",
+            handle: "in/henrikarba",
+            href: "https://www.linkedin.com/in/henrikarba/",
+            icon: "fab fa-linkedin-in",
+        },
+        {
+            label: "GitHub",
+            handle: "@Henrikarba",
+            href: "https://github.com/Henrikarba",
+            icon: "fab fa-github",
+        },
+    ],
 };

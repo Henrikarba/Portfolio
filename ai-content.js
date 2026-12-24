@@ -2,6 +2,7 @@
 import path from 'path';
 import fs from 'fs';
 import { createServer } from 'vite';
+import { esc, paragraphs as toParagraphs } from './src/js/markdown.js';
 
 const GUIDE_FILES = ['llms.txt', 'AGENTS.md', 'CLAUDE.md', 'GEMINI.md', 'AI.md'];
 
@@ -24,12 +25,12 @@ async function loadData(root) {
   }
 }
 
-const esc = (s) =>
-  s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const link = (href, label = href) => `<a href="${esc(href)}">${esc(label)}</a>`;
-const paragraphs = (text) =>
-  text.split(/\r?\n\s*\r?\n/).map((p) => `<p>${esc(p.trim())}</p>`).join('\n');
+const paragraphs = (text) => toParagraphs(text).map((p) => `<p>${p}</p>`).join('\n');
 const list = (items) => `<ul>\n${items.map((i) => `<li>${i}</li>`).join('\n')}\n</ul>`;
+
+const summary = (profile) => `${profile.name}, ${profile.role}. ${profile.tagline}`;
+const technologies = (projects) => [...new Set(projects.flatMap((p) => p.technologies))];
 
 function buildMarkdown({ profile, projects, activity }) {
   const projectMd = projects.map((p) =>
@@ -51,7 +52,7 @@ function buildMarkdown({ profile, projects, activity }) {
 
   return `# ${profile.name}
 
-> ${profile.summary}
+> ${summary(profile)}
 
 This file has the same information as the website, as plain text.
 
@@ -66,9 +67,9 @@ This file has the same information as the website, as plain text.
 
 ${profile.about}
 
-## Skills
+## Technologies used in projects
 
-${profile.skills.map((s) => `- ${s}`).join('\n')}
+${technologies(projects).map((s) => `- ${s}`).join('\n')}
 
 ## Projects
 
@@ -81,23 +82,12 @@ ${activityMd.join('\n\n')}
 ## Contact
 
 - Email: ${profile.email}
-- LinkedIn: ${profile.linkedin}
-- GitHub: ${profile.github}
+${profile.socials.map((s) => `- ${s.label}: ${s.href}`).join('\n')}
 `;
 }
 
 function buildPages({ profile, projects, activity }) {
-  return [
-    {
-      path: '/',
-      title: `${profile.name} · ${profile.role}`,
-      description: profile.summary,
-      body: `<h1>${esc(profile.name)}</h1>
-<p>${esc(profile.role)}</p>
-${paragraphs(profile.about)}
-<h2>Skills</h2>
-${list(profile.skills.map(esc))}`,
-    },
+  const subpages = [
     {
       path: '/projects/',
       title: `Projects · ${profile.name}`,
@@ -125,26 +115,39 @@ ${a.link ? `<p>${link(a.link)}</p>` : ''}`).join('\n')}`,
       body: `<h1>Contact</h1>
 ${list([
   link(`mailto:${profile.email}`, profile.email),
-  link(profile.linkedin, 'LinkedIn'),
-  link(profile.github, 'GitHub'),
+  ...profile.socials.map((s) => link(s.href, s.label)),
 ])}`,
     },
   ];
+  const demote = (html) =>
+    html.replace(/<(\/?)h([12])>/g, (_, slash, n) => `<${slash}h${Number(n) + 1}>`);
+  const home = {
+    path: '/',
+    title: `${profile.name} · ${profile.role}`,
+    description: summary(profile),
+    body: `<h1>${esc(profile.name)}</h1>
+<p>${esc(profile.role)}</p>
+<p>${esc(profile.tagline)}</p>
+<h2>About</h2>
+${paragraphs(profile.about)}
+${subpages.map((p) => demote(p.body)).join('\n')}`,
+  };
+  return [home, ...subpages];
 }
 
-function buildHead(page, profile) {
+function buildHead(page, { profile, projects }) {
   const url = profile.url + page.path;
   const person = {
     '@context': 'https://schema.org',
     '@type': 'Person',
     name: profile.name,
     jobTitle: profile.role,
-    description: profile.summary,
+    description: summary(profile),
     url: `${profile.url}/`,
     email: `mailto:${profile.email}`,
-    knowsAbout: profile.skills,
+    knowsAbout: technologies(projects),
     alumniOf: { '@type': 'EducationalOrganization', name: 'Kood/Jõhvi', url: 'https://kood.tech/' },
-    sameAs: [profile.linkedin, profile.github],
+    sameAs: profile.socials.map((s) => s.href),
   };
   return `<title>${esc(page.title)}</title>
     <meta name="description" content="${esc(page.description)}" />
@@ -186,7 +189,7 @@ export default function aiContent({ srcDir, outDir }) {
 
       const template = fs.readFileSync(path.join(outDir, 'index.html'), 'utf8');
       for (const page of pages) {
-        let html = fill(template, '<title>Portfolio</title>', buildHead(page, profile));
+        let html = fill(template, '<title>Portfolio</title>', buildHead(page, data));
         html = fill(
           html,
           '<!-- static-content -->',
