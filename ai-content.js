@@ -199,12 +199,12 @@ export default function aiContent({ srcDir, outDir }) {
       const markdown = buildMarkdown(data);
       for (const file of GUIDE_FILES) write(file, markdown);
 
-      write('robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${profile.url}/sitemap.xml\n`);
+      write('robots.txt', `# Plain text version for AI: ${profile.url}/llms.txt\n\nUser-agent: *\nAllow: /\n\nSitemap: ${profile.url}/sitemap.xml\n`);
       write(
         'sitemap.xml',
         `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${pages.map((p) => `  <url><loc>${profile.url}${p.path}</loc></url>`).join('\n')}
+${[...pages.map((p) => p.path), '/llms.txt'].map((p) => `  <url><loc>${profile.url}${p}</loc></url>`).join('\n')}
 </urlset>
 `
       );
