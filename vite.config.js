@@ -1,6 +1,7 @@
 
 import path from 'path';
 import fs from 'fs';
+import aiContent from './ai-content.js';
 
 
 
@@ -26,6 +27,7 @@ export default async () => {
     plugins: [
       svelte(),
       copy404Plugin,
+      aiContent({ srcDir: SRC_DIR, outDir: BUILD_DIR }),
 
     ],
     root: SRC_DIR,
